@@ -1981,10 +1981,102 @@ body.dark-mode .tab-button.active {
 .price-chart-footer {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 12px;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--muted);
+}
+
+.power-mix-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.power-mix-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.power-mix-title-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.power-mix-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.power-mix-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.power-mix-pill.is-import {
+  background: rgba(200, 157, 84, 0.16);
+  color: #b47b2a;
+}
+
+body.dark-mode .power-mix-pill.is-import {
+  color: #e4b86b;
+}
+
+.power-mix-bar {
+  display: flex;
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--border);
+  gap: 2px;
+}
+
+.power-mix-segment {
+  height: 100%;
+  min-width: 3px;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.power-mix-segment:hover {
+  opacity: 0.85;
+}
+
+.power-mix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.power-mix-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.power-mix-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .price-chart-viz {

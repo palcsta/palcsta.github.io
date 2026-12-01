@@ -694,6 +694,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setupHnSort();
     loadHackerNewsPanel();
     loadElectricityPrices();
+    loadPowerMix();
 
     document.getElementById("quote-refresh-btn")?.addEventListener("click", async (e) => {
         const btn = e.currentTarget;
@@ -702,8 +703,11 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.classList.remove("spinning");
     });
     
-    // Refresh electricity prices every minute to catch interval changes
-    setInterval(loadElectricityPrices, 60000);
+    // Refresh electricity prices and grid mix every minute to catch interval changes
+    setInterval(() => {
+        loadElectricityPrices();
+        loadPowerMix();
+    }, 60000);
 
 
     document.getElementById("darkModeToggle")?.addEventListener("click", () => {
@@ -864,7 +868,14 @@ async function loadElectricityPrices() {
         `;
 
         if (updatedAt) {
-            updatedAt.textContent = "";
+            const futureSlots = upcomingPrices.filter(p => new Date(p.endDate) >= now);
+            if (futureSlots.length > 0) {
+                const cheapest = futureSlots.reduce((best, slot) => (slot.price < best.price ? slot : best), futureSlots[0]);
+                const cheapTime = timeFormatter.format(new Date(cheapest.startDate));
+                updatedAt.textContent = `Cheapest ahead: ${cheapTime} (${cheapest.price.toFixed(2)} snt)`;
+            } else {
+                updatedAt.textContent = "";
+            }
         }
         
     } catch (error) {
@@ -873,3 +884,109 @@ async function loadElectricityPrices() {
         chart.innerHTML = `<div style="color: var(--muted); font-size: 0.65rem; padding: 10px;">${error.message}</div>`;
     }
 }
+
+const POWER_MIX_SOURCES = [
+    { key: "nuclearMW", label: "Nuclear", color: "#c89d54" },
+    { key: "windMW", label: "Wind", color: "#0f766e" },
+    { key: "hydroMW", label: "Hydro", color: "#0284c7" },
+    { key: "chpMW", label: "CHP", color: "#64748b" },
+    { key: "solarMW", label: "Solar", color: "#eab308" },
+    { key: "otherMW", label: "Other", color: "#9ca3af" }
+];
+
+function formatPowerMW(mw) {
+    if (Math.abs(mw) >= 1000) {
+        return `${(mw / 1000).toFixed(2)} GW`;
+    }
+    return `${Math.round(mw)} MW`;
+}
+
+async function loadPowerMix() {
+    const section = document.getElementById("power-mix-section");
+    const summaryEl = document.getElementById("power-mix-summary");
+    const barEl = document.getElementById("power-mix-bar");
+    const legendEl = document.getElementById("power-mix-legend");
+    const updatedEl = document.getElementById("power-mix-updated-at");
+
+    if (!section || !summaryEl || !barEl || !legendEl) return;
+
+    try {
+        const response = await fetch(`./power_mix.json?t=${Date.now()}`);
+        if (!response.ok) throw new Error("Grid mix unavailable");
+        const data = await response.json();
+        if (!data || !data.mix || !data.productionMW) throw new Error("Empty grid mix");
+
+        const totalProd = Number(data.productionMW);
+        const totalCons = Number(data.consumptionMW || 0);
+        const netIE = Number(data.netImportExportMW || 0);
+
+        summaryEl.replaceChildren();
+        const statsSpan = document.createElement("span");
+        const freqPart = data.frequencyHz ? ` · ${Number(data.frequencyHz).toFixed(2)} Hz` : "";
+        statsSpan.textContent = `${formatPowerMW(totalProd)} / ${formatPowerMW(totalCons)}${freqPart}`;
+        summaryEl.appendChild(statsSpan);
+
+        const flowPill = document.createElement("span");
+        const isImporting = netIE < 0;
+        flowPill.className = `power-mix-pill${isImporting ? " is-import" : ""}`;
+        flowPill.textContent = `${formatPowerMW(Math.abs(netIE))} ${isImporting ? "import" : "export"}`;
+        summaryEl.appendChild(flowPill);
+
+        barEl.replaceChildren();
+        legendEl.replaceChildren();
+
+        for (const src of POWER_MIX_SOURCES) {
+            const val = Number(data.mix[src.key] || 0);
+            if (val <= 0) continue;
+
+            const pct = (val / totalProd) * 100;
+            const seg = document.createElement("div");
+            seg.className = "power-mix-segment";
+            seg.style.width = `${pct.toFixed(2)}%`;
+            seg.style.background = src.color;
+            seg.title = `${src.label}: ${formatPowerMW(val)} (${pct.toFixed(1)}%)`;
+            barEl.appendChild(seg);
+
+            const chip = document.createElement("span");
+            chip.className = "power-mix-chip";
+            const dot = document.createElement("span");
+            dot.className = "power-mix-dot";
+            dot.style.background = src.color;
+            chip.appendChild(dot);
+            chip.appendChild(document.createTextNode(`${src.label} ${Math.round(pct)}% (${formatPowerMW(val)})`));
+            legendEl.appendChild(chip);
+        }
+
+        if (updatedEl) {
+            const cleanText = data.cleanSharePct != null ? `Clean ${data.cleanSharePct}%` : "";
+            const timeText = data.updatedAt
+                ? new Intl.DateTimeFormat("en-GB", {
+                    timeZone: "Europe/Helsinki",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false
+                }).format(new Date(data.updatedAt))
+                : "";
+            updatedEl.textContent = [cleanText, timeText ? `Grid ${timeText}` : ""].filter(Boolean).join(" · ");
+        }
+    } catch (error) {
+        console.error("Fingrid Power Mix Error:", error.message);
+        summaryEl.textContent = "Grid mix updating";
+    }
+}
+
+// Plus button navigation and keyboard shortcut
+document.addEventListener('DOMContentLoaded', () => {
+  const iotUrl = 'https://courses.mooc.fi/org/uh-cs/courses/introduction-to-the-internet-of-things-mooc-2026-2027';
+  const plusBtn = document.getElementById('plusBtn');
+  if (plusBtn) {
+    plusBtn.addEventListener('click', () => {
+      window.location.href = iotUrl;
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '+') {
+      window.location.href = iotUrl;
+    }
+  });
+});

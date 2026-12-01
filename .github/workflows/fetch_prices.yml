@@ -12,13 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch JSON
+      - uses: astral-sh/setup-uv@v5
+      - name: Fetch electricity prices JSON
         run: |
-          curl -s https://api.porssisahko.net/v2/latest-prices.json -o prices.json
+          curl -fsSL https://api.porssisahko.net/v2/latest-prices.json -o prices.json
+      - name: Fetch Fingrid power mix JSON
+        env:
+          FINGRID_API_KEY: ${{ secrets.FINGRID_API_KEY }}
+        run: |
+          uv run hooks/fingrid_power_mix.py --output power_mix.json || echo "Fingrid fetch failed, keeping previous power_mix.json"
       - name: Commit and push
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add prices.json
-          git commit -m "Update electricity prices [skip ci]" || exit 0
+          [ -f power_mix.json ] && git add power_mix.json
+          git commit -m "Update electricity prices and grid mix [skip ci]" || exit 0
           git push

@@ -39,7 +39,8 @@
         </nav>
 
         <button id="darkModeToggle" class="dark-mode-toggle" type="button" aria-label="Toggle theme">🌙</button>
-    </header>
+    <button id="plusBtn" class="plus-btn" aria-label="IoT">+</button>
+</header>
 
     <main class="container">
         <article class="blog-layout reveal">
@@ -57,8 +58,19 @@
                     <div class="weather-chart-row" id="weather-row">
                         <!-- Weather icons/temps will be injected here -->
                     </div>
+                    <div class="power-mix-section" id="power-mix-section">
+                        <div class="power-mix-header">
+                            <a href="https://data.fingrid.fi" target="_blank" rel="noopener noreferrer" class="power-mix-title-link">
+                                <span class="section-tag">🇫🇮 Fingrid Grid Mix</span>
+                            </a>
+                            <div class="power-mix-meta" id="power-mix-summary">Loading grid…</div>
+                        </div>
+                        <div class="power-mix-bar" id="power-mix-bar" role="img" aria-label="Finland electricity generation mix"></div>
+                        <div class="power-mix-legend" id="power-mix-legend"></div>
+                    </div>
                     <div class="price-chart-footer">
                         <span id="price-updated-at"></span>
+                        <span id="power-mix-updated-at"></span>
                     </div>
                 </div>
 
