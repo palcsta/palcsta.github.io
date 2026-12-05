@@ -1915,16 +1915,19 @@ body.dark-mode .tab-button.active {
   display: flex;
   align-items: flex-end;
   gap: 3px;
-  height: 80px;
+  height: 150px;
   padding-bottom: 4px;
 }
 
 .price-bar {
   flex: 1;
-  background: var(--accent);
-  opacity: 0.6;
+  /* Color follows the price (warmth scale set in main.js). */
+  background: var(--bar-color, var(--accent));
+  /* Slight brightness ramp keeps short bars distinct without washing out the hue. */
+  opacity: calc(0.75 + 0.25 * var(--bar-ratio, 0.5));
+  min-height: 4px;
   border-radius: 99px 99px 2px 2px;
-  transition: opacity 200ms ease, transform 200ms ease;
+  transition: opacity 200ms ease, transform 200ms ease, background 200ms ease;
   position: relative;
 }
 
@@ -1934,8 +1937,9 @@ body.dark-mode .tab-button.active {
 }
 
 .price-bar.is-current {
-  background: #c89d54;
+  background: var(--bar-color, #c89d54);
   opacity: 1;
+  box-shadow: 0 0 0 1px var(--border), 0 0 8px var(--bar-color, transparent);
 }
 
 .price-bar.is-negative {

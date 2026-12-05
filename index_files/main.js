@@ -802,19 +802,34 @@ async function loadElectricityPrices() {
         
         const maxPrice = Math.max(...priceValues);
         const minPrice = Math.min(...priceValues);
-        const range = (maxPrice - minPrice) || 1;
+        const spread = maxPrice - minPrice;
         
+        // Warmth scale: cheap = green, expensive = cool/purple-blue.
+        const priceBarColor = price => {
+            if (price < 10) return "#22c55e"; // greenish
+            if (price < 20) return "#eab308"; // yellowish
+            if (price < 30) return "#ef4444"; // reddish
+            if (price < 40) return "#a855f7"; // purplish
+            return "#3b82f6";                 // blueish
+        };
+
         const barsHtml = upcomingPrices.map(p => {
             const start = new Date(p.startDate);
             const end = new Date(p.endDate);
             const isCurrent = now >= start && now <= end;
             const isNegative = p.price <= 0;
+            const barColor = priceBarColor(p.price);
 
-            const height = Math.max(12, ((p.price - minPrice) / range) * 100);
-            
+            // Exaggerated (square-root) scaling: the bar fills the full chart height, but
+            // small price gaps near the bottom of the range get stretched so they are
+            // visible at a glance. Tooltips still carry the exact price.
+            const linear = spread > 0 ? (p.price - minPrice) / spread : 0.5;
+            const ratio = Math.sqrt(Math.max(0, linear));
+            const height = (ratio * 100).toFixed(1);
+
             return `
                 <div class="price-bar ${isCurrent ? 'is-current' : ''} ${isNegative ? 'is-negative' : ''}" 
-                     style="height: ${height.toFixed(1)}%" 
+                     style="height: ${height}%; --bar-ratio: ${ratio.toFixed(3)}; --bar-color: ${barColor}" 
                      title="${timeFormatter.format(start)} - ${timeFormatter.format(end)}: ${p.price.toFixed(2)} snt">
                 </div>
             `;
