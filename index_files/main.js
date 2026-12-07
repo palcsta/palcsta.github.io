@@ -798,55 +798,6 @@ async function loadElectricityPrices() {
         }
 
         const upcomingPrices = prices.slice(0, currentIndex + 1).reverse().slice(0, 48);
-        const priceValues = upcomingPrices.map(p => p.price);
-        
-        const maxPrice = Math.max(...priceValues);
-        const minPrice = Math.min(...priceValues);
-        const spread = maxPrice - minPrice;
-        
-        // Warmth scale: cheap = green, expensive = cool/purple-blue.
-        const priceBarColor = price => {
-            if (price < 10) return "#22c55e"; // greenish
-            if (price < 20) return "#eab308"; // yellowish
-            if (price < 30) return "#ef4444"; // reddish
-            if (price < 40) return "#a855f7"; // purplish
-            return "#3b82f6";                 // blueish
-        };
-
-        const barsHtml = upcomingPrices.map(p => {
-            const start = new Date(p.startDate);
-            const end = new Date(p.endDate);
-            const isCurrent = now >= start && now <= end;
-            const isNegative = p.price <= 0;
-            const barColor = priceBarColor(p.price);
-
-            // Exaggerated (square-root) scaling: the bar fills the full chart height, but
-            // small price gaps near the bottom of the range get stretched so they are
-            // visible at a glance. Tooltips still carry the exact price.
-            const linear = spread > 0 ? (p.price - minPrice) / spread : 0.5;
-            const ratio = Math.sqrt(Math.max(0, linear));
-            const height = (ratio * 100).toFixed(1);
-
-            return `
-                <div class="price-bar ${isCurrent ? 'is-current' : ''} ${isNegative ? 'is-negative' : ''}" 
-                     style="height: ${height}%; --bar-ratio: ${ratio.toFixed(3)}; --bar-color: ${barColor}" 
-                     title="${timeFormatter.format(start)} - ${timeFormatter.format(end)}: ${p.price.toFixed(2)} snt">
-                </div>
-            `;
-        }).join("");
-
-        const markersHtml = upcomingPrices.map((p, index) => {
-            const start = new Date(p.startDate);
-            if (start.getMinutes() === 0) {
-                const leftPercent = (index / upcomingPrices.length) * 100;
-                return `
-                    <div class="price-hour-marker" style="left: ${leftPercent.toFixed(1)}%">
-                        <span class="price-hour-label">${hourFormatter.format(start)}</span>
-                    </div>
-                `;
-            }
-            return "";
-        }).join("");
 
         // Add weather items
         if (weatherRow && weatherData) {
@@ -873,14 +824,12 @@ async function loadElectricityPrices() {
             }).join("");
         }
 
-        // Add a horizontal line for the max price and vertical hour markers
-        chart.innerHTML = `
-            ${barsHtml}
-            ${markersHtml}
-            <div class="price-max-line" style="bottom: 100%">
-                <span>${maxPrice.toFixed(1)}</span>
-            </div>
-        `;
+        // Smooth area/line chart (renderer lives in price-chart.js and is shared
+        // with the _charttest.html scratch page).
+        chart.innerHTML = buildPriceChartHtml(upcomingPrices, now, {
+            timeFormatter,
+            hourFormatter
+        });
 
         if (updatedAt) {
             const futureSlots = upcomingPrices.filter(p => new Date(p.endDate) >= now);

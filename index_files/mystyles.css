@@ -1912,45 +1912,79 @@ body.dark-mode .tab-button.active {
 }
 
 .price-chart-viz {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 150px;
-  padding-bottom: 4px;
-}
-
-.price-bar {
-  flex: 1;
-  /* Color follows the price (warmth scale set in main.js). */
-  background: var(--bar-color, var(--accent));
-  /* Slight brightness ramp keeps short bars distinct without washing out the hue. */
-  opacity: calc(0.75 + 0.25 * var(--bar-ratio, 0.5));
-  min-height: 4px;
-  border-radius: 99px 99px 2px 2px;
-  transition: opacity 200ms ease, transform 200ms ease, background 200ms ease;
   position: relative;
+  height: 150px;
 }
 
-.price-bar:hover {
-  opacity: 1;
-  transform: scaleY(1.05);
+.price-line-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.price-bar.is-current {
-  background: var(--bar-color, #c89d54);
-  opacity: 1;
-  box-shadow: 0 0 0 1px var(--border), 0 0 8px var(--bar-color, transparent);
+.price-line-stroke {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* The viewBox is stretched horizontally; keep the stroke visually uniform. */
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 2px 5px rgba(200, 157, 84, 0.4));
 }
 
-.price-bar.is-negative {
-  background: transparent;
-  border: 1px dashed var(--accent);
-  opacity: 0.4;
+.price-current-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dot-color, #c89d54);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 10px var(--dot-color, rgba(200, 157, 84, 0.8));
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+  z-index: 3;
+  animation: price-dot-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes price-dot-pulse {
+  0%, 100% {
+    box-shadow: 0 0 6px var(--dot-color), 0 0 0 0 rgba(200, 157, 84, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 12px var(--dot-color), 0 0 0 7px rgba(200, 157, 84, 0);
+  }
+}
+
+/* Invisible per-slot columns: native tooltips + a warm hover highlight.
+   They line up with the weather row because both rows are gap-less flex rows. */
+.price-hit-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 4;
+}
+
+.price-hit-column {
+  flex: 1;
+  cursor: crosshair;
+}
+
+.price-hit-column:hover {
+  background: linear-gradient(to top, rgba(200, 157, 84, 0.16), rgba(200, 157, 84, 0.02));
+}
+
+.price-hit-column.is-current {
+  /* "Now" column: a flat warm tint reads as a deliberate band, not an edge. */
+  background: rgba(200, 157, 84, 0.08);
 }
 
 .weather-chart-row {
   display: flex;
-  gap: 3px;
+  /* No gap: each item must sit exactly on its chart column center. */
+  gap: 0;
   margin-top: 18px; /* Increased to avoid overlap with hour labels */
   padding-bottom: 4px;
   position: relative;
@@ -2083,8 +2117,24 @@ body.dark-mode .power-mix-pill.is-import {
   flex-shrink: 0;
 }
 
-.price-chart-viz {
-  position: relative;
+.price-zero-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  border-top: 1px dashed var(--muted);
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.price-zero-line span {
+  position: absolute;
+  right: 0;
+  top: -14px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--muted);
 }
 
 .price-max-line {
