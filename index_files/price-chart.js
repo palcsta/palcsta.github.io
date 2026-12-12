@@ -14,18 +14,27 @@
     // (i + 0.5) / count — the hour markers and weather icons keep lining up.
     const BAR_GUTTER_PX = 1.5;
 
-    // Warmth scale in snt: cheap = green, expensive = cool/purple-blue.
-    // Tuned to Finnish day-ahead prices — a normal day lives between ~0.3 and
-    // 5 snt and winter spikes reach 20+, so a genuinely cheap day reads green
-    // while only real spikes turn red/purple. Negative prices clamp to the
-    // cheapest (green) end.
+    // Warmth scale in snt — hard colour bands, no blending across a border:
+    //   0–5 green · 5–10 yellow · 10–15 orange · 15–20 red ·
+    //   20–25 purple · 25–40 light blue · 40+ dark blue
+    // Every band is listed at both its lower and upper edge with the same
+    // colour: priceColor() then returns a flat colour inside the band and
+    // steps crisply at the boundary. Negative prices clamp to the cheapest
+    // (green) end.
     const WARMTH = [
-        [0, "#22c55e"],   // free (or paying you)
-        [0.5, "#22c55e"], // very cheap
-        [1.5, "#eab308"], // cheap-ish
-        [4, "#ef4444"],   // getting pricey
-        [10, "#a855f7"],  // expensive
-        [20, "#3b82f6"]   // spike
+        [0, "#22c55e"],   // 0–5: cheap
+        [5, "#22c55e"],
+        [5, "#eab308"],   // 5–10: moderate
+        [10, "#eab308"],
+        [10, "#f97316"],  // 10–15: getting pricey
+        [15, "#f97316"],
+        [15, "#ef4444"],  // 15–20: expensive
+        [20, "#ef4444"],
+        [20, "#a855f7"],  // 20–25: very expensive
+        [25, "#a855f7"],
+        [25, "#38bdf8"],  // 25–40: price spike
+        [40, "#38bdf8"],
+        [40, "#1d4ed8"]   // 40+: extreme spike
     ];
 
     function mixHex(a, b, t) {
@@ -36,7 +45,9 @@
         return `#${to255(ar + (br - ar) * t)}${to255(ag + (bg - ag) * t)}${to255(ab + (bb - ab) * t)}`;
     }
 
-    // Color for one price: linear blend between the bracketing thresholds.
+    // Color for one price: blend between the bracketing stops. Stops come in
+    // pairs (the band colour at its lower and upper edge), so the blend is
+    // flat inside a band and steps at the boundary.
     function priceColor(price) {
         if (price <= WARMTH[0][0]) return WARMTH[0][1];
         for (let i = 1; i < WARMTH.length; i++) {
