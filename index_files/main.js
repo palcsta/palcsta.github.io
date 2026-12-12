@@ -727,6 +727,12 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("resize", updateSessionInsights);
 });
 
+// Last successfully fetched hourly weather. Kept so the weather row can be
+// rebuilt on every refresh even when a fetch fails — the row must always be
+// rendered from the same slot list as the chart, or its items drift off the
+// bar centres.
+let lastGoodWeather = null;
+
 async function loadElectricityPrices() {
     const chart = document.getElementById("price-chart");
     const weatherRow = document.getElementById("weather-row");
@@ -796,21 +802,27 @@ async function loadElectricityPrices() {
         } catch (we) {
             console.error("Weather fetch failed:", we);
         }
+        if (weatherData && weatherData.hourly) lastGoodWeather = weatherData;
+        // Prefer the fresh payload, fall back to the last good one so a failed
+        // fetch never leaves the weather row stale (and misaligned) while the
+        // chart re-renders with a new slot count.
+        const hourlyWeather = weatherData && weatherData.hourly ? weatherData : lastGoodWeather;
 
         const upcomingPrices = prices.slice(0, currentIndex + 1).reverse().slice(0, 48);
 
-        // Add weather items
-        if (weatherRow && weatherData) {
+        // Rebuild the weather row on every refresh from the SAME slot list as
+        // the chart, so its item count can never diverge from the bar count.
+        if (weatherRow) {
             weatherRow.innerHTML = upcomingPrices.map(p => {
                 const start = new Date(p.startDate);
                 // Only show weather every hour (at :00)
-                if (start.getMinutes() === 0) {
-                    const wIndex = weatherData.hourly.time.indexOf(weatherKey(start));
+                if (hourlyWeather && start.getMinutes() === 0) {
+                    const wIndex = hourlyWeather.hourly.time.indexOf(weatherKey(start));
                     
                     if (wIndex !== -1) {
-                        const temp = weatherData.hourly.temperature_2m[wIndex];
-                        const code = weatherData.hourly.weathercode[wIndex];
-                        const wind = weatherData.hourly.wind_speed_10m[wIndex];
+                        const temp = hourlyWeather.hourly.temperature_2m[wIndex];
+                        const code = hourlyWeather.hourly.weathercode[wIndex];
+                        const wind = hourlyWeather.hourly.wind_speed_10m[wIndex];
                         return `
                             <div class="weather-item">
                                 <span class="weather-icon" title="Weather code: ${code}">${getWeatherIcon(code)}</span>

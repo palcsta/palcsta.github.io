@@ -2008,6 +2008,10 @@ body.dark-mode .tab-button.active {
 
 .weather-item {
   flex: 1;
+  /* Never let content (emoji, "−10°") floor the item wider than its slot:
+     the box must keep the exact slot share so its centre stays on the bar
+     centre. Content may overflow into the empty neighbouring slots. */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2263,7 +2267,10 @@ body.dark-mode .power-mix-pill.is-import {
 .price-hour-label {
   position: absolute;
   bottom: -16px;
-  left: 0;
+  /* -1px: the label is placed from the marker's padding box, which starts
+     after its 1px left border — shift back so the text centres exactly on
+     the bar centre the marker line sits on. */
+  left: -1px;
   transform: translateX(-50%);
   font-size: 0.55rem;
   font-weight: 800;
