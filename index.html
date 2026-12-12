@@ -10,6 +10,47 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="index_files/mystyles.css">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* The daily quote sits right under the menu as a wide, compact banner
+           so the electricity price chart and the top HN stories still fit on
+           the first screen. */
+        .quote-banner {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            text-align: left;
+            margin-top: 0;
+            padding: 18px 26px;
+            border-radius: var(--radius);
+        }
+
+        .quote-banner .quote-content {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .quote-banner .quote-text {
+            margin-bottom: 0;
+            font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+            line-height: 1.35;
+        }
+
+        .quote-banner .quote-refresh-btn {
+            margin-top: 0;
+            flex: none;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 700px) {
+            .quote-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
 </head>
 <body>
 <div class="page-shell">
@@ -30,6 +71,7 @@
             <a class="nav-live" href="https://courses.mooc.fi/org/uh-cs/courses/introduction-to-the-internet-of-things-mooc-2026-2027" target="_blank" rel="noreferrer">IoT</a>
             <a href="web-cv.html">Web-CV</a>
             <a href="eecs/index.html">EECS</a>
+            <a href="electricity/index.html">⚡ Electricity</a>
             <a class="nav-github" href="https://github.com/palcsta" target="_blank" rel="noreferrer" aria-label="GitHub profile">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.97.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.27 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.95 10.95 0 0 1 5.75 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.68.41.35.77 1.03.77 2.08 0 1.5-.01 2.71-.01 3.08 0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
@@ -43,6 +85,20 @@
 </header>
 
     <main class="container">
+        <div class="quote-card quote-banner reveal" id="quote-container">
+            <div class="quote-content">
+                <p class="quote-text" id="quote-text"></p>
+                <cite class="quote-author" id="quote-author"></cite>
+            </div>
+            <button class="quote-refresh-btn" id="quote-refresh-btn" type="button" aria-label="Load new quote">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+                New quote
+            </button>
+        </div>
+
         <article class="blog-layout reveal">
             <section class="post-list reveal" id="blog-list">
                 <div class="price-chart-card">
@@ -72,20 +128,6 @@
                         <span id="price-updated-at"></span>
                         <span id="power-mix-updated-at"></span>
                     </div>
-                </div>
-
-                <div class="quote-card reveal" id="quote-container">
-                    <div class="quote-content">
-                        <p class="quote-text" id="quote-text"></p>
-                        <cite class="quote-author" id="quote-author"></cite>
-                    </div>
-                    <button class="quote-refresh-btn" id="quote-refresh-btn" type="button" aria-label="Load new quote">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                        </svg>
-                        New quote
-                    </button>
                 </div>
 
                 <div class="post-list-toolbar" style="display: none;">

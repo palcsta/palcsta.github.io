@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn Electricity ⚡ | Interactive Circuit Games</title>
+    <meta name="description" content="Four browser games for learning electricity basics: Ohm's law, circuit building, resistor networks and a final exam. Earn stars, unlock levels and rank up — no install needed.">
+    <link rel="stylesheet" href="../index_files/mystyles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page-shell">
+    <header class="topbar">
+        <a class="brand" href="../index.html">
+            <span class="brand-mark">
+                <img src="../index_files/avatars-000124677399-oddhlb-t500x500.jpg" alt="Stanislav Pal'chyk logo portrait">
+            </span>
+            <span class="brand-text">Stanislav Pal'chyk</span>
+        </a>
+
+        <nav class="navbar" aria-label="Primary navigation">
+            <a href="../index.html">🏠 Home</a>
+            <a href="../web-cv.html">Web-CV</a>
+            <a href="../eecs/index.html">EECS</a>
+            <a class="nav-live" href="index.html" aria-current="page">⚡ Electricity</a>
+            <a class="nav-github" href="https://github.com/palcsta" target="_blank" rel="noreferrer" aria-label="GitHub profile">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.97.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.27 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.95 10.95 0 0 1 5.75 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.68.41.35.77 1.03.77 2.08 0 1.5-.01 2.71-.01 3.08 0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+                </svg>
+                <span>GitHub</span>
+            </a>
+        </nav>
+
+        <button id="darkModeToggle" class="dark-mode-toggle" type="button" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <main class="container">
+        <!-- Hero + HUD -->
+        <section class="panel elec-head" aria-labelledby="hub-title">
+            <span class="section-tag">Level select</span>
+            <h1 class="elec-title" id="hub-title">Learn Electricity ⚡</h1>
+            <p class="elec-intro">
+                Voltage, current and resistance stop being abstract the moment you can push them around.
+                Four small games take you from a single Ohm's-law equation to wiring real circuits,
+                reducing resistor networks and finally sitting the exam — earning stars, XP and a rank along the way.
+                Everything runs in your browser and remembers your progress on this device.
+            </p>
+
+            <div class="hud-bar" aria-label="Your progress">
+                <div class="hud-item">
+                    <span class="hud-label">Rank</span>
+                    <span class="hud-rank-row">
+                        <span class="hud-value" data-hud="rank">New Spark</span>
+                    </span>
+                </div>
+
+                <div class="hud-item" style="flex: 1 1 240px; min-width: 180px;">
+                    <span class="hud-label" id="xp-progress-label">XP toward next rank</span>
+                    <div class="xp-track" role="progressbar" aria-labelledby="xp-progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <i class="xp-fill" data-hud="rank-bar"></i>
+                    </div>
+                </div>
+
+                <div class="hud-item">
+                    <span class="hud-label">XP</span>
+                    <span class="hud-value" data-hud="xp">0 XP</span>
+                </div>
+
+                <div class="hud-item">
+                    <span class="hud-label">Stars earned</span>
+                    <span class="hud-value" data-hud="stars">0 / 12 ★</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Level grid (static markup so it stays readable without JS) -->
+        <section class="level-grid" aria-label="Levels">
+
+            <a class="level-card" href="ohm.html" data-level="ohm">
+                <span class="lock-badge" data-hud="lock-ohm" hidden aria-label="Locked level">🔒</span>
+                <span class="level-icon" aria-hidden="true">🔋</span>
+                <h2 class="level-title">Ohm's Law Lab</h2>
+                <p class="level-blurb">
+                    Dial voltage and resistance, watch the electrons speed up and the bulb glow. Then prove you really
+                    get I = V / R in five timed challenges.
+                </p>
+                <div class="skill-tags">
+                    <span class="skill-tag">Ohm's law</span>
+                    <span class="skill-tag">Current &amp; power</span>
+                    <span class="skill-tag">Live circuit</span>
+                    <span class="skill-tag">Up to 3★</span>
+                </div>
+                <div class="level-foot">
+                    <span class="star-row" data-hud="level-ohm" role="img" aria-label="Stars earned">☆☆☆</span>
+                    <span class="level-cta">Play →</span>
+                </div>
+            </a>
+
+            <a class="level-card" href="circuits.html" data-level="circuits">
+                <span class="lock-badge" data-hud="lock-circuits" hidden aria-label="Locked level">🔒</span>
+                <span class="level-icon" aria-hidden="true">🔌</span>
+                <h2 class="level-title">Circuit Builder</h2>
+                <p class="level-blurb">
+                    Draw real wires between terminals and light the bulbs. Dodge short circuits, wire a switch into the
+                    path, and learn parallel from series by building both.
+                </p>
+                <div class="skill-tags">
+                    <span class="skill-tag">Series vs parallel</span>
+                    <span class="skill-tag">Short circuits</span>
+                    <span class="skill-tag">Switches</span>
+                    <span class="skill-tag">Up to 3★</span>
+                </div>
+                <div class="level-foot">
+                    <span class="star-row" data-hud="level-circuits" role="img" aria-label="Stars earned">☆☆☆</span>
+                    <span class="level-cta">Play →</span>
+                </div>
+            </a>
+
+            <a class="level-card" href="resistance.html" data-level="resistance">
+                <span class="lock-badge" data-hud="lock-resistance" hidden aria-label="Locked level">🔒</span>
+                <span class="level-icon" aria-hidden="true">Ω</span>
+                <h2 class="level-title">Resistance Arena</h2>
+                <p class="level-blurb">
+                    Five resistor networks, drawn fresh from a tiny layout engine. Add series, combine parallel, and read
+                    the diagram instead of memorising answers.
+                </p>
+                <div class="skill-tags">
+                    <span class="skill-tag">Series resistance</span>
+                    <span class="skill-tag">Parallel resistance</span>
+                    <span class="skill-tag">Network reduction</span>
+                    <span class="skill-tag">Up to 3★</span>
+                </div>
+                <div class="level-foot">
+                    <span class="star-row" data-hud="level-resistance" role="img" aria-label="Stars earned">☆☆☆</span>
+                    <span class="level-cta">Play →</span>
+                </div>
+            </a>
+
+            <a class="level-card" href="quiz.html" data-level="quiz">
+                <span class="lock-badge" data-hud="lock-quiz" hidden aria-label="Locked level">🔒</span>
+                <span class="level-icon" aria-hidden="true">🎓</span>
+                <h2 class="level-title">Final Exam</h2>
+                <p class="level-blurb">
+                    Twelve questions covering everything: what really moves, meters, fuses, AC mains and batteries.
+                    Keep your streak alive for bonus XP.
+                </p>
+                <div class="skill-tags">
+                    <span class="skill-tag">Units &amp; safety</span>
+                    <span class="skill-tag">AC vs DC</span>
+                    <span class="skill-tag">Batteries &amp; meters</span>
+                    <span class="skill-tag">Up to 3★</span>
+                </div>
+                <div class="level-foot">
+                    <span class="star-row" data-hud="level-quiz" role="img" aria-label="Stars earned">☆☆☆</span>
+                    <span class="level-cta">Play →</span>
+                </div>
+            </a>
+        </section>
+
+        <!-- How to play -->
+        <section class="howto" aria-labelledby="howto-title">
+            <h2 class="elec-h2" id="howto-title">How to play</h2>
+            <ol class="howto-steps">
+                <li><strong>Earn stars.</strong> Finish each level well — fewer mistakes, fewer wires, higher score means more of the 3 available stars.</li>
+                <li><strong>Unlock the next level.</strong> One star in a level opens the one after it, in order: Ohm → Circuits → Resistance → Exam.</li>
+                <li><strong>Bank XP.</strong> Every new star is worth 40 XP, so improving a 1★ run to 3★ pays out 80 XP.</li>
+                <li><strong>Climb the rank.</strong> 160 XP = Apprentice, 320 XP = Journeyman, 480 XP = Master of Current.</li>
+            </ol>
+            <div class="howto-foot">
+                <span class="pill">Best rank: <strong data-hud="rank">New Spark</strong></span>
+                <button class="btn btn-danger" type="button" id="resetProgressBtn">Reset progress</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-copy">
+            <p>Stanislav Pal'chyk</p>
+            <p>Learn Electricity</p>
+        </div>
+        <div class="footer-links">
+            <a href="../index.html">AI homepage</a>
+            <a href="../web-cv.html">Web-CV</a>
+            <a href="https://github.com/palcsta" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="index.html">All levels</a>
+        </div>
+    </footer>
+</div>
+
+<script src="../index_files/main.js"></script>
+<script src="progress.js"></script>
+<script>
+(function () {
+    "use strict";
+
+    // Lock the cards that the player hasn't earned yet: keep the href intact
+    // for no-JS readers, but swallow the click and show the lock overlay.
+    function applyLocks() {
+        document.querySelectorAll("[data-level]").forEach(function (card) {
+            var id = card.getAttribute("data-level");
+            var unlocked = window.Progress.isUnlocked(id);
+            var cta = card.querySelector(".level-cta");
+
+            card.classList.toggle("is-locked", !unlocked);
+            card.setAttribute("aria-disabled", String(!unlocked));
+
+            if (!unlocked) {
+                card.addEventListener("click", blockLocked);
+                card.addEventListener("keydown", blockLocked);
+                if (cta) cta.textContent = "🔒 Locked";
+            }
+        });
+    }
+
+    function blockLocked(event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    function refreshXpLabel() {
+        var progress = window.Progress.rankProgress();
+        var label = document.getElementById("xp-progress-label");
+        if (!label) return;
+        label.textContent = progress.pct >= 100
+            ? "XP — top rank reached"
+            : "XP toward next rank (" + progress.pct + "%)";
+    }
+
+    document.getElementById("resetProgressBtn").addEventListener("click", function () {
+        if (!window.confirm("Reset all stars, XP and unlocks? This cannot be undone.")) {
+            return;
+        }
+        window.Progress.reset();
+        // Unlock state changes, so rebuild the cards instead of just the HUD.
+        document.querySelectorAll("[data-level]").forEach(function (card) {
+            var cta = card.querySelector(".level-cta");
+            card.removeEventListener("click", blockLocked);
+            card.removeEventListener("keydown", blockLocked);
+            if (cta) cta.textContent = "Play →";
+        });
+        applyLocks();
+        render();
+    });
+
+    function render() {
+        window.Progress.renderHud();
+        refreshXpLabel();
+    }
+
+    applyLocks();
+    render();
+
+    // Re-rank the bar if another tab awards XP in the meantime.
+    window.addEventListener("storage", render);
+})();
+</script>
+</body>
+</html>

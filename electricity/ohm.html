@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ohm's Law Lab | Learn Electricity</title>
+    <meta name="description" content="Level 1 of Learn Electricity: drag voltage and resistance sliders, watch electrons and a bulb respond in real time, then clear five Ohm's law challenges.">
+    <link rel="stylesheet" href="../index_files/mystyles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page-shell">
+    <header class="topbar">
+        <a class="brand" href="../index.html">
+            <span class="brand-mark">
+                <img src="../index_files/avatars-000124677399-oddhlb-t500x500.jpg" alt="Stanislav Pal'chyk logo portrait">
+            </span>
+            <span class="brand-text">Stanislav Pal'chyk</span>
+        </a>
+
+        <nav class="navbar" aria-label="Primary navigation">
+            <a href="../index.html">🏠 Home</a>
+            <a href="../web-cv.html">Web-CV</a>
+            <a href="../eecs/index.html">EECS</a>
+            <a class="nav-live" href="index.html" aria-current="page">⚡ Electricity</a>
+            <a class="nav-github" href="https://github.com/palcsta" target="_blank" rel="noreferrer" aria-label="GitHub profile">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.97.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.27 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.95 10.95 0 0 1 5.75 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.68.41.35.77 1.03.77 2.08 0 1.5-.01 2.71-.01 3.08 0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+                </svg>
+                <span>GitHub</span>
+            </a>
+        </nav>
+
+        <button id="darkModeToggle" class="dark-mode-toggle" type="button" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <main class="container">
+        <a class="back-link" href="index.html">← All levels</a>
+
+        <section class="panel elec-head">
+            <span class="section-tag">Level 1</span>
+            <h1 class="elec-title">Ohm's Law Lab</h1>
+            <p class="elec-intro">
+                Every circuit obeys <strong>I = V / R</strong>. Push the voltage up and the electrons speed up;
+                add resistance and they crawl. Get a feel for the relationship in the sandbox, then lock in the
+                right numbers for five challenges. The bulb's glow follows the power P = V × I.
+            </p>
+            <div class="pill-row">
+                <span class="pill">Rank <strong data-hud="rank">New Spark</strong></span>
+                <span class="pill">XP <strong data-hud="xp">0 XP</strong></span>
+                <span class="pill">Stars <strong data-hud="stars">0 / 12 ★</strong></span>
+                <span class="pill">This level <strong data-hud="level-ohm">☆☆☆</strong></span>
+            </div>
+        </section>
+
+        <div class="game-grid">
+            <!-- ---------------------------------------------------- live circuit -->
+            <section class="panel" aria-labelledby="circuit-title">
+                <div class="panel-head">
+                    <h2 class="elec-h2" id="circuit-title">Live circuit</h2>
+                    <span class="pill">I = V / R</span>
+                </div>
+
+                <svg class="circuit-svg" viewBox="0 0 480 300" role="img"
+                     aria-label="A battery, a resistor and a bulb wired into a loop with flowing electrons">
+                    <defs>
+                        <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ffe9bd" stop-opacity="0.95"/>
+                            <stop offset="55%" stop-color="#ffd895" stop-opacity="0.45"/>
+                            <stop offset="100%" stop-color="#ffd895" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- invisible geometry used by requestAnimationFrame for electron positions -->
+                    <path id="loopPath" d="M 60 60 L 420 60 L 420 240 L 60 240 Z" fill="none" stroke="none"/>
+
+                    <!-- glow sits under the wires so it never covers the glass -->
+                    <circle id="bulbGlowCircle" cx="420" cy="150" r="30" fill="url(#bulbGlow)" opacity="0"/>
+
+                    <!-- wire loop: top is interrupted by the resistor, left by the battery -->
+                    <g stroke="var(--text)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M 60 60 L 170 60"/>
+                        <path d="M 290 60 L 420 60"/>
+                        <path d="M 420 60 L 420 124"/>
+                        <path d="M 420 176 L 420 240"/>
+                        <path d="M 420 240 L 60 240"/>
+                        <path d="M 60 240 L 60 158"/>
+                        <path d="M 60 138 L 60 60"/>
+                        <!-- resistor zigzag on the top edge -->
+                        <path d="M 170 60 L 180 44 L 196 76 L 212 44 L 228 76 L 244 44 L 260 76 L 276 44 L 290 60"
+                              stroke-linejoin="miter"/>
+                    </g>
+
+                    <!-- battery: long plate = positive, short plate = negative -->
+                    <g stroke="var(--text)" stroke-width="4" stroke-linecap="round">
+                        <line x1="44" y1="138" x2="76" y2="138"/>
+                        <line x1="52" y1="158" x2="68" y2="158"/>
+                    </g>
+                    <text x="86" y="134" font-family="Space Grotesk, sans-serif" font-size="20" font-weight="700" fill="var(--accent-strong)">+</text>
+                    <text x="86" y="176" font-family="Space Grotesk, sans-serif" font-size="20" font-weight="700" fill="var(--muted)">−</text>
+
+                    <!-- bulb: circle with a cross; glass fill is driven by JS -->
+                    <g id="bulbGroup">
+                        <circle class="bulb-glass" cx="420" cy="150" r="26" fill="var(--surface-strong)"
+                                stroke="var(--text)" stroke-width="3.5"/>
+                        <g class="bulb-cross" stroke="var(--text)" stroke-width="3" stroke-linecap="round">
+                            <line x1="402" y1="132" x2="438" y2="168"/>
+                            <line x1="438" y1="132" x2="402" y2="168"/>
+                        </g>
+                    </g>
+
+                    <!-- electrons travel the loop path; JS drives their positions -->
+                    <g id="electronGroup" fill="var(--accent)"></g>
+
+                    <text x="230" y="106" text-anchor="middle" class="node-badge">R</text>
+                    <text x="452" y="155" text-anchor="middle" class="node-badge">Lamp</text>
+                </svg>
+
+                <div class="readout-grid">
+                    <div class="readout">
+                        <span class="readout-label">Voltage V</span>
+                        <span class="readout-value" id="outV">10 V</span>
+                        <span class="readout-unit">volts</span>
+                    </div>
+                    <div class="readout is-hot">
+                        <span class="readout-label">Current I</span>
+                        <span class="readout-value" id="outI">100 mA</span>
+                        <span class="readout-unit" id="outIAmp">0.100 A</span>
+                    </div>
+                    <div class="readout">
+                        <span class="readout-label">Resistance R</span>
+                        <span class="readout-value" id="outR">100 Ω</span>
+                        <span class="readout-unit">ohms</span>
+                    </div>
+                    <div class="readout is-hot">
+                        <span class="readout-label">Power P</span>
+                        <span class="readout-value" id="outP">1.00 W</span>
+                        <span class="readout-unit">V × I</span>
+                    </div>
+                </div>
+
+                <p class="formula-line" id="formulaLine">I = V / R = 10 V / 100 Ω = 100 mA</p>
+            </section>
+
+            <!-- ---------------------------------------------------------- controls -->
+            <section class="panel" aria-labelledby="controls-title">
+                <div class="panel-head">
+                    <h2 class="elec-h2" id="controls-title">Controls</h2>
+                </div>
+
+                <div class="tabs" role="tablist" aria-label="Mode">
+                    <button class="tab-btn" type="button" role="tab" id="tabSandbox"
+                            aria-controls="panelSandbox" aria-selected="true" data-mode="sandbox">Sandbox</button>
+                    <button class="tab-btn" type="button" role="tab" id="tabChallenge"
+                            aria-controls="panelChallenge" aria-selected="false" data-mode="challenge">Challenges</button>
+                </div>
+
+                <!-- sandbox ------------------------------------------------ -->
+                <div class="tab-panel is-active" id="panelSandbox" role="tabpanel" aria-labelledby="tabSandbox">
+                    <div class="slider-row">
+                        <div class="slider-head">
+                            <label for="sliderV">Voltage — V</label>
+                            <span class="slider-value" id="labelV">10 V</span>
+                            <span class="lock-chip" id="chipV" hidden>🔒 locked</span>
+                        </div>
+                        <input type="range" id="sliderV" min="0.5" max="24" step="0.1" value="10"
+                               aria-describedby="labelV">
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-head">
+                            <label for="sliderR">Resistance — R</label>
+                            <span class="slider-value" id="labelR">100 Ω</span>
+                            <span class="lock-chip" id="chipR" hidden>🔒 locked</span>
+                        </div>
+                        <input type="range" id="sliderR" min="1" max="500" step="1" value="100"
+                               aria-describedby="labelR">
+                    </div>
+
+                    <p class="challenge-goal">
+                        Try <strong>V = 24 V, R = 1 Ω</strong> for a screaming 24 A, then <strong>V = 0.5 V, R = 500 Ω</strong>
+                        to see the electrons almost stop. The bulb saturates its glow long before the maximum power.
+                    </p>
+                </div>
+
+                <!-- challenges --------------------------------------------- -->
+                <div class="tab-panel" id="panelChallenge" role="tabpanel" aria-labelledby="tabChallenge">
+                    <div class="challenge-bar">
+                        <span class="challenge-name" id="challengeName">Challenge 1 / 5</span>
+                        <span class="progress-dots" id="challengeDots" aria-label="Challenge progress"></span>
+                    </div>
+
+                    <p class="challenge-goal" id="challengeGoal">
+                        Resistance is locked at 100 Ω. Set the voltage so the current is <strong>100 mA ±1%</strong>.
+                    </p>
+
+                    <div class="slider-row">
+                        <div class="slider-head">
+                            <label for="sliderVC">Voltage — V</label>
+                            <span class="slider-value" id="labelVC">10 V</span>
+                            <span class="lock-chip" id="chipVC" hidden>🔒 locked</span>
+                        </div>
+                        <input type="range" id="sliderVC" min="0.5" max="24" step="0.1" value="10">
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-head">
+                            <label for="sliderRC">Resistance — R</label>
+                            <span class="slider-value" id="labelRC">100 Ω</span>
+                            <span class="lock-chip" id="chipRC" hidden>🔒 locked</span>
+                        </div>
+                        <input type="range" id="sliderRC" min="1" max="500" step="1" value="100">
+                    </div>
+
+                    <div class="pill-row">
+                        <span class="pill">Failed checks <strong id="failedCount">0</strong></span>
+                        <span class="pill">Stars at stake <strong>3★</strong></span>
+                    </div>
+
+                    <div class="status is-info" id="challengeStatus" role="status" aria-live="polite"></div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-primary" type="button" id="checkBtn">Check answer</button>
+                        <button class="btn btn-quiet" type="button" id="restartChallengesBtn">Restart</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- completion overlay --------------------------------------------- -->
+        <div class="overlay" id="completeOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+            <div class="overlay-card">
+                <div class="overlay-stars" id="overlayStars" aria-label="Stars earned"></div>
+                <h2 class="overlay-title" id="overlayTitle">Level complete!</h2>
+                <p class="overlay-text" id="overlayText">You cleared all five challenges.</p>
+                <p class="overlay-xp" id="overlayXp"></p>
+                <div class="overlay-actions">
+                    <button class="btn" type="button" id="playAgainBtn">Play again</button>
+                    <a class="btn btn-primary" href="index.html">All levels</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-copy">
+            <p>Stanislav Pal'chyk</p>
+            <p>Learn Electricity</p>
+        </div>
+        <div class="footer-links">
+            <a href="../index.html">AI homepage</a>
+            <a href="../web-cv.html">Web-CV</a>
+            <a href="https://github.com/palcsta" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="index.html">All levels</a>
+        </div>
+    </footer>
+</div>
+
+<script src="../index_files/main.js"></script>
+<script src="progress.js"></script>
+<script src="ohm.js"></script>
+</body>
+</html>
