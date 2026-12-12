@@ -1916,23 +1916,38 @@ body.dark-mode .tab-button.active {
   height: 150px;
 }
 
-.price-line-svg {
+/* Base layer: one absolutely placed bar per 15-minute slot. Left/width come
+   from the renderer as (i / count) ± a 1.5px gutter, so every bar center sits
+   exactly on (i + 0.5) / count — same math as the hour markers and the
+   weather row below. */
+.price-bars {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
+  z-index: 1;
 }
 
-.price-line-stroke {
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  /* The viewBox is stretched horizontally; keep the stroke visually uniform. */
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 2px 5px rgba(200, 157, 84, 0.4));
+.price-bar {
+  position: absolute;
+  /* Color follows the price (warmth scale set in price-chart.js). */
+  background: var(--bar-color, var(--accent));
+  /* Brightness ramp keeps short bars distinct without washing out the hue. */
+  opacity: calc(0.6 + 0.4 * var(--bar-ratio, 0.5));
+  min-height: 3px;
+  border-radius: 5px 5px 2px 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+  transition: opacity 200ms ease, filter 200ms ease;
+}
+
+/* Slots cheaper than 0 hang below the zero line, rounded end down. */
+.price-bar.is-below {
+  border-radius: 2px 2px 5px 5px;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.price-bar.is-current {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px var(--bar-color, rgba(200, 157, 84, 0.7)));
 }
 
 .price-current-dot {
@@ -1945,7 +1960,7 @@ body.dark-mode .tab-button.active {
   box-shadow: 0 0 10px var(--dot-color, rgba(200, 157, 84, 0.8));
   transform: translate(-50%, 50%);
   pointer-events: none;
-  z-index: 3;
+  z-index: 4;
   animation: price-dot-pulse 2.6s ease-in-out infinite;
 }
 
@@ -1959,12 +1974,13 @@ body.dark-mode .tab-button.active {
 }
 
 /* Invisible per-slot columns: native tooltips + a warm hover highlight.
-   They line up with the weather row because both rows are gap-less flex rows. */
+   They sit above every visual layer and line up with the weather row,
+   which is a gap-less flex row over the same column centers. */
 .price-hit-columns {
   position: absolute;
   inset: 0;
   display: flex;
-  z-index: 4;
+  z-index: 5;
 }
 
 .price-hit-column {
@@ -2125,7 +2141,7 @@ body.dark-mode .power-mix-pill.is-import {
   border-top: 1px dashed var(--muted);
   opacity: 0.4;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
 .price-zero-line span {
@@ -2145,7 +2161,7 @@ body.dark-mode .power-mix-pill.is-import {
   border-top: 1px dashed var(--accent);
   opacity: 0.4;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
 .quote-card {
@@ -2241,7 +2257,7 @@ body.dark-mode .power-mix-pill.is-import {
   border-left: 1px dashed var(--accent);
   opacity: 0.2;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
 .price-hour-label {
