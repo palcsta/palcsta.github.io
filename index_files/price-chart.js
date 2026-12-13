@@ -9,9 +9,11 @@
  * the very same left/width percentages).
  */
 (function (global) {
-    // Bar gutter, in CSS pixels, on each side of a slot. The offsets cancel
-    // out in the middle of the slot, so bar centers stay exactly on
-    // (i + 0.5) / count — the hour markers and weather icons keep lining up.
+    // Bar gutter, in CSS pixels, on each side of a slot — the maximum; dense
+    // charts (long horizons, narrow cards) shrink it so bars never collapse.
+    // The offsets cancel out in the middle of the slot, so bar centers stay
+    // exactly on (i + 0.5) / count — the hour markers and weather icons keep
+    // lining up.
     const BAR_GUTTER_PX = 1.5;
 
     // Warmth scale in snt — hard colour bands, no blending across a border:
@@ -98,6 +100,17 @@
         const bottomPct = price => ((price - domainMin) / domain) * 100;
         const leftPct = index => ((index + 0.5) / count) * 100;
 
+        // Bar gutter scales down on dense charts — a 48 h horizon in a narrow
+        // card is ~1.7px per slot, where the fixed 1.5px gutter would collapse
+        // the bar to zero width. The offsets still cancel in the middle of the
+        // slot, so bar centres stay on (i + 0.5) / count.
+        const pxPerSlot = opts.width > 0 ? opts.width / count : null;
+        const gutter = pxPerSlot
+            ? Math.min(BAR_GUTTER_PX, Math.max(0.15, pxPerSlot * 0.15))
+            : BAR_GUTTER_PX;
+        const gutterStr = gutter.toFixed(2);
+        const gutterTotalStr = (gutter * 2).toFixed(2);
+
         // Every bar grows up from zero (or hangs below it when the price is
         // negative), so the zero line is the baseline of the whole chart.
         const baselinePct = bottomPct(0);
@@ -125,8 +138,8 @@
 
             return `
                 <div class="${cls}"
-                     style="left: calc(${(index * slotPct).toFixed(4)}% + ${BAR_GUTTER_PX}px);
-                            width: calc(${slotPct.toFixed(4)}% - ${BAR_GUTTER_PX * 2}px);
+                     style="left: calc(${(index * slotPct).toFixed(4)}% + ${gutterStr}px);
+                            width: calc(${slotPct.toFixed(4)}% - ${gutterTotalStr}px);
                             ${vertical};
                             height: ${height.toFixed(2)}%;
                             --bar-ratio: ${ratio.toFixed(3)};
@@ -135,9 +148,15 @@
         }).join("");
 
         // --- Overlay pieces ---------------------------------------------
+        // Hour markers (dashed line + label) thin out to every hourStep-th
+        // hour on dense charts so labels never collide; main.js derives the
+        // same step for the weather row, keeping icons under their labels.
+        const hourStep = Math.max(1, Math.floor(opts.hourStep || 1));
+        let hourTick = 0;
         const markersHtml = prices.map((p, index) => {
             const start = new Date(p.startDate);
             if (!hourFormatter || start.getMinutes() !== 0) return "";
+            if (hourTick++ % hourStep !== 0) return "";
             return `
                 <div class="price-hour-marker" style="left: ${leftPct(index).toFixed(2)}%">
                     <span class="price-hour-label">${hourFormatter.format(start)}</span>

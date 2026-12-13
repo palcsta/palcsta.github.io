@@ -808,28 +808,43 @@ async function loadElectricityPrices() {
         // chart re-renders with a new slot count.
         const hourlyWeather = weatherData && weatherData.hourly ? weatherData : lastGoodWeather;
 
-        const upcomingPrices = prices.slice(0, currentIndex + 1).reverse().slice(0, 48);
+        // The price API publishes up to 48 h ahead (192 quarter-hour slots):
+        // from 14:00 that is today + tomorrow, before it the rest of today.
+        const upcomingPrices = prices.slice(0, currentIndex + 1).reverse().slice(0, 192);
+
+        // On-screen slot width decides how densely the hourly markers and
+        // weather icons are drawn: on long horizons both thin out to every
+        // Nth hour so labels and icons never collide. One shared step keeps
+        // every weather icon directly under its hour label.
+        const chartWidth = chart.getBoundingClientRect().width;
+        const slotPx = chartWidth > 0 ? chartWidth / upcomingPrices.length : 0;
+        const hourStep = slotPx > 0 ? Math.max(1, Math.ceil(26 / (slotPx * 4))) : 1;
 
         // Rebuild the weather row on every refresh from the SAME slot list as
         // the chart, so its item count can never diverge from the bar count.
         if (weatherRow) {
+            let hourTick = 0;
             weatherRow.innerHTML = upcomingPrices.map(p => {
                 const start = new Date(p.startDate);
-                // Only show weather every hour (at :00)
-                if (hourlyWeather && start.getMinutes() === 0) {
-                    const wIndex = hourlyWeather.hourly.time.indexOf(weatherKey(start));
-                    
-                    if (wIndex !== -1) {
-                        const temp = hourlyWeather.hourly.temperature_2m[wIndex];
-                        const code = hourlyWeather.hourly.weathercode[wIndex];
-                        const wind = hourlyWeather.hourly.wind_speed_10m[wIndex];
-                        return `
-                            <div class="weather-item">
-                                <span class="weather-icon" title="Weather code: ${code}">${getWeatherIcon(code)}</span>
-                                <span class="weather-temp">${Math.round(temp)}°</span>
-                                <span class="weather-wind">${Math.round(wind)}</span>
-                            </div>
-                        `;
+                // Only show weather every hour (at :00) — and only every
+                // hourStep-th of those when the chart is dense.
+                if (start.getMinutes() === 0) {
+                    const isShown = hourTick++ % hourStep === 0;
+                    if (isShown && hourlyWeather) {
+                        const wIndex = hourlyWeather.hourly.time.indexOf(weatherKey(start));
+                        
+                        if (wIndex !== -1) {
+                            const temp = hourlyWeather.hourly.temperature_2m[wIndex];
+                            const code = hourlyWeather.hourly.weathercode[wIndex];
+                            const wind = hourlyWeather.hourly.wind_speed_10m[wIndex];
+                            return `
+                                <div class="weather-item">
+                                    <span class="weather-icon" title="Weather code: ${code}">${getWeatherIcon(code)}</span>
+                                    <span class="weather-temp">${Math.round(temp)}°</span>
+                                    <span class="weather-wind">${Math.round(wind)}</span>
+                                </div>
+                            `;
+                        }
                     }
                 }
                 return `<div class="weather-item" style="visibility: hidden;"></div>`;
@@ -840,7 +855,9 @@ async function loadElectricityPrices() {
         // with the _charttest.html scratch page).
         chart.innerHTML = buildPriceChartHtml(upcomingPrices, now, {
             timeFormatter,
-            hourFormatter
+            hourFormatter,
+            width: chartWidth,
+            hourStep
         });
 
         if (updatedAt) {
