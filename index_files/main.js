@@ -882,7 +882,7 @@ const POWER_MIX_SOURCES = [
     { key: "nuclearMW", label: "Nuclear", color: "#c89d54" },
     { key: "windMW", label: "Wind", color: "#0f766e" },
     { key: "hydroMW", label: "Hydro", color: "#0284c7" },
-    { key: "chpMW", label: "CHP", color: "#64748b" },
+    { key: "chpMW", label: "CHP", desc: "combined heat & power", color: "#64748b" },
     { key: "solarMW", label: "Solar", color: "#eab308" },
     { key: "otherMW", label: "Other", color: "#9ca3af" }
 ];
@@ -892,6 +892,22 @@ function formatPowerMW(mw) {
         return `${(mw / 1000).toFixed(2)} GW`;
     }
     return `${Math.round(mw)} MW`;
+}
+
+function makePowerStat(valueText, labelText, titleText) {
+    const stat = document.createElement("span");
+    if (titleText) stat.title = titleText;
+    const value = document.createElement("strong");
+    value.textContent = valueText;
+    stat.appendChild(value);
+    if (labelText) stat.appendChild(document.createTextNode(` ${labelText}`));
+    return stat;
+}
+
+function describePowerSource(src, mw, pct) {
+    const exactMW = `${mw.toLocaleString("en-GB", { maximumFractionDigits: 0 })} MW`;
+    const desc = src.desc ? ` (${src.desc})` : "";
+    return `${src.label}${desc}: ${exactMW} — ${pct.toFixed(1)}% of production`;
 }
 
 async function loadPowerMix() {
@@ -915,56 +931,95 @@ async function loadPowerMix() {
 
         summaryEl.replaceChildren();
         const statsSpan = document.createElement("span");
-        const freqPart = data.frequencyHz ? ` · ${Number(data.frequencyHz).toFixed(2)} Hz` : "";
-        statsSpan.textContent = `${formatPowerMW(totalProd)} / ${formatPowerMW(totalCons)}${freqPart}`;
+        statsSpan.className = "power-mix-stat";
+        statsSpan.appendChild(makePowerStat(formatPowerMW(totalProd), "produced", "Total electricity generated in Finland (live from Fingrid)"));
+        statsSpan.appendChild(document.createTextNode(" · "));
+        statsSpan.appendChild(makePowerStat(formatPowerMW(totalCons), "used", "Total electricity consumed in Finland (live from Fingrid)"));
+        if (data.frequencyHz) {
+            statsSpan.appendChild(document.createTextNode(" · "));
+            statsSpan.appendChild(makePowerStat(`${Number(data.frequencyHz).toFixed(2)} Hz`, "", "Grid frequency — nominal is 50.00 Hz"));
+        }
         summaryEl.appendChild(statsSpan);
 
         const flowPill = document.createElement("span");
         const isImporting = netIE < 0;
+        const isBalanced = Math.abs(netIE) < 0.5;
         flowPill.className = `power-mix-pill${isImporting ? " is-import" : ""}`;
-        flowPill.textContent = `${formatPowerMW(Math.abs(netIE))} ${isImporting ? "import" : "export"}`;
+        flowPill.title = isBalanced
+            ? "Imports and exports are currently in balance"
+            : isImporting
+                ? "Finland is importing more electricity than it is exporting"
+                : "Finland is exporting more electricity than it is importing";
+        flowPill.textContent = isBalanced
+            ? "Net balanced"
+            : `Net ${isImporting ? "import" : "export"} ${formatPowerMW(Math.abs(netIE))}`;
         summaryEl.appendChild(flowPill);
 
         barEl.replaceChildren();
         legendEl.replaceChildren();
 
+        const mixParts = [];
         for (const src of POWER_MIX_SOURCES) {
             const val = Number(data.mix[src.key] || 0);
             if (val <= 0) continue;
 
             const pct = (val / totalProd) * 100;
+            const details = describePowerSource(src, val, pct);
+
             const seg = document.createElement("div");
             seg.className = "power-mix-segment";
             seg.style.width = `${pct.toFixed(2)}%`;
             seg.style.background = src.color;
-            seg.title = `${src.label}: ${formatPowerMW(val)} (${pct.toFixed(1)}%)`;
+            seg.title = details;
             barEl.appendChild(seg);
 
             const chip = document.createElement("span");
             chip.className = "power-mix-chip";
+            chip.title = details;
             const dot = document.createElement("span");
             dot.className = "power-mix-dot";
             dot.style.background = src.color;
             chip.appendChild(dot);
             chip.appendChild(document.createTextNode(`${src.label} ${Math.round(pct)}% (${formatPowerMW(val)})`));
             legendEl.appendChild(chip);
+
+            mixParts.push(`${src.label} ${Math.round(pct)}%`);
+        }
+        if (mixParts.length) {
+            barEl.setAttribute("aria-label", `Finland electricity generation mix: ${mixParts.join(", ")}`);
         }
 
         if (updatedEl) {
-            const cleanText = data.cleanSharePct != null ? `Clean ${data.cleanSharePct}%` : "";
-            const timeText = data.updatedAt
-                ? new Intl.DateTimeFormat("en-GB", {
+            updatedEl.replaceChildren();
+            if (data.cleanSharePct != null) {
+                const cleanSpan = document.createElement("span");
+                cleanSpan.title = "Share of production from nuclear, wind, hydro and solar";
+                cleanSpan.textContent = `${data.cleanSharePct}% clean power`;
+                updatedEl.appendChild(cleanSpan);
+            }
+            if (data.errors) {
+                const warnSpan = document.createElement("span");
+                warnSpan.className = "power-mix-warn";
+                warnSpan.title = `Some grid data is unavailable: ${Object.keys(data.errors).join(", ")}`;
+                warnSpan.textContent = "⚠ partial data";
+                updatedEl.appendChild(warnSpan);
+            }
+            if (data.updatedAt) {
+                const timeText = new Intl.DateTimeFormat("en-GB", {
                     timeZone: "Europe/Helsinki",
                     hour: "2-digit",
                     minute: "2-digit",
                     hour12: false
-                }).format(new Date(data.updatedAt))
-                : "";
-            updatedEl.textContent = [cleanText, timeText ? `Grid ${timeText}` : ""].filter(Boolean).join(" · ");
+                }).format(new Date(data.updatedAt));
+                const timeSpan = document.createElement("span");
+                timeSpan.title = `Grid data updated at ${timeText} (Helsinki time)`;
+                timeSpan.textContent = `Updated ${timeText}`;
+                updatedEl.appendChild(timeSpan);
+            }
         }
     } catch (error) {
         console.error("Fingrid Power Mix Error:", error.message);
-        summaryEl.textContent = "Grid mix updating";
+        summaryEl.textContent = "Grid mix unavailable";
     }
 }
 

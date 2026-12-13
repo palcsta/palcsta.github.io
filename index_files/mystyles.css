@@ -2137,6 +2137,30 @@ body.dark-mode .power-mix-pill.is-import {
   flex-shrink: 0;
 }
 
+.power-mix-stat strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.power-mix-footer {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.power-mix-footer > span + span::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--muted);
+}
+
+.power-mix-warn {
+  color: #b47b2a;
+}
+
+body.dark-mode .power-mix-warn {
+  color: #e4b86b;
+}
+
 .price-zero-line {
   position: absolute;
   left: 0;
