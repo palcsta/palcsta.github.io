@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-17T18:18:51.000Z",
+  "updatedAt": "2026-12-17T22:43:51.000Z",
   "source": "fingrid-public",
-  "frequencyHz": 50.043,
-  "productionMW": 9523.45,
-  "consumptionMW": 11168.8,
-  "netImportExportMW": -1646.25,
-  "cleanSharePct": 69.4,
+  "frequencyHz": 50.049,
+  "productionMW": 8822.34,
+  "consumptionMW": 10992.3,
+  "netImportExportMW": -2169.47,
+  "cleanSharePct": 75.1,
   "mix": {
-    "nuclearMW": 4234.06,
-    "windMW": 317.35,
-    "hydroMW": 2054.39,
-    "chpMW": 1164.0,
+    "nuclearMW": 4232.67,
+    "windMW": 608.33,
+    "hydroMW": 1783.72,
+    "chpMW": 1196.11,
     "solarMW": 0.0,
-    "otherMW": 1753.65
+    "otherMW": 1001.51
   },
   "errors": null
 }
