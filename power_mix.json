@@ -1,18 +1,25 @@
 {
-  "updatedAt": "2026-12-18T21:02:51.000Z",
+  "updatedAt": "2026-12-19T00:18:00.000Z",
   "source": "fingrid-public",
-  "frequencyHz": 49.929,
-  "productionMW": 9823.12,
-  "consumptionMW": 11857.7,
-  "netImportExportMW": -2040.2,
-  "cleanSharePct": 82.3,
+  "frequencyHz": null,
+  "productionMW": 9861.33,
+  "consumptionMW": 11374.0,
+  "netImportExportMW": -1512.67,
+  "cleanSharePct": 24.1,
   "mix": {
-    "nuclearMW": 4234.61,
-    "windMW": 2127.53,
-    "hydroMW": 1721.61,
-    "chpMW": 1212.78,
+    "nuclearMW": 0.0,
+    "windMW": 2379.0,
+    "hydroMW": 0.0,
+    "chpMW": 0.0,
     "solarMW": 0.0,
-    "otherMW": 526.59
+    "otherMW": 7482.33
   },
-  "errors": null
+  "errors": {
+    "nuclear": "HTTPSConnectionPool(host='data.fingrid.fi', port=443): Read timed out. (read timeout=15)",
+    "hydro": "HTTPSConnectionPool(host='data.fingrid.fi', port=443): Read timed out. (read timeout=15)",
+    "chp_district": "HTTPSConnectionPool(host='data.fingrid.fi', port=443): Read timed out. (read timeout=15)",
+    "chp_industrial": "HTTPSConnectionPool(host='data.fingrid.fi', port=443): Read timed out. (read timeout=15)",
+    "net_import_export": "HTTPSConnectionPool(host='data.fingrid.fi', port=443): Read timed out. (read timeout=15)",
+    "frequency": "HTTPSConnectionPool(host='data.fingrid.fi', port=443): Read timed out. (read timeout=15)"
+  }
 }
