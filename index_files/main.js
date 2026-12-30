@@ -958,35 +958,43 @@ async function loadPowerMix() {
         barEl.replaceChildren();
         legendEl.replaceChildren();
 
-        const mixParts = [];
+        const mixEntries = [];
         for (const src of POWER_MIX_SOURCES) {
             const val = Number(data.mix[src.key] || 0);
             if (val <= 0) continue;
 
             const pct = (val / totalProd) * 100;
-            const details = describePowerSource(src, val, pct);
+            mixEntries.push({ src, val, pct, details: describePowerSource(src, val, pct) });
+        }
 
+        // The stacked bar keeps the canonical source/color order.
+        const mixParts = [];
+        for (const entry of mixEntries) {
             const seg = document.createElement("div");
             seg.className = "power-mix-segment";
-            seg.style.width = `${pct.toFixed(2)}%`;
-            seg.style.background = src.color;
-            seg.title = details;
+            seg.style.width = `${entry.pct.toFixed(2)}%`;
+            seg.style.background = entry.src.color;
+            seg.title = entry.details;
             barEl.appendChild(seg);
 
-            const chip = document.createElement("span");
-            chip.className = "power-mix-chip";
-            chip.title = details;
-            const dot = document.createElement("span");
-            dot.className = "power-mix-dot";
-            dot.style.background = src.color;
-            chip.appendChild(dot);
-            chip.appendChild(document.createTextNode(`${src.label} ${Math.round(pct)}% (${formatPowerMW(val)})`));
-            legendEl.appendChild(chip);
-
-            mixParts.push(`${src.label} ${Math.round(pct)}%`);
+            mixParts.push(`${entry.src.label} ${Math.round(entry.pct)}%`);
         }
         if (mixParts.length) {
             barEl.setAttribute("aria-label", `Finland electricity generation mix: ${mixParts.join(", ")}`);
+        }
+
+        // Legend stats render as a vertical list, highest share first.
+        const legendEntries = [...mixEntries].sort((a, b) => b.pct - a.pct);
+        for (const entry of legendEntries) {
+            const chip = document.createElement("li");
+            chip.className = "power-mix-chip";
+            chip.title = entry.details;
+            const dot = document.createElement("span");
+            dot.className = "power-mix-dot";
+            dot.style.background = entry.src.color;
+            chip.appendChild(dot);
+            chip.appendChild(document.createTextNode(`${entry.src.label} ${Math.round(entry.pct)}% (${formatPowerMW(entry.val)})`));
+            legendEl.appendChild(chip);
         }
 
         if (updatedEl) {
